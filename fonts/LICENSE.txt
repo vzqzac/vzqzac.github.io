@@ -1,0 +1,12 @@
+Superglue Regular
+
+Designed by Raymond Larabie (Typodermic Fonts, https://www.typodermicfonts.com)
+Released in 2022 under the Creative Commons CC0 1.0 Universal license
+(public domain dedication): https://creativecommons.org/publicdomain/zero/1.0/
+
+You can use, modify and redistribute this font for any purpose, personal or
+commercial, without asking permission and without attribution.
+
+Files in this folder:
+- Superglue-Regular.otf  original file (full character set)
+- superglue.woff2        subset with only the glyphs v z q a c, for the page

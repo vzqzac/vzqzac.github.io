@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>vzqzac</title>
+  <meta name="description" content="vzqzac">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/superglue.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face {
+      font-family: "Superglue";
+      src: url("fonts/superglue.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+
+    :root {
+      --bg: #000;
+      --fg: #fff;
+      color-scheme: dark;
+    }
+    :root.inverted {
+      --bg: #fff;
+      --fg: #000;
+      color-scheme: light;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
+    html {
+      background: var(--bg);
+      transition: background-color .18s ease;
+      -webkit-text-size-adjust: 100%;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+      transition: background-color .18s ease, color .18s ease;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Superglue", system-ui, sans-serif;
+      font-weight: 400;
+      font-size: min(11.6vw, 26vh);
+      line-height: 1;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 28px;
+      height: 28px;
+      margin: -14px 0 0 -14px;
+      background: #fff;
+      mix-blend-mode: difference;
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity .15s ease;
+      will-change: transform;
+    }
+    .cursor.is-visible { opacity: 1; }
+
+    html.has-cursor,
+    html.has-cursor * { cursor: none !important; }
+
+    @media (hover: none), (pointer: coarse) {
+      .cursor { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html, body, .cursor { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <h1>vzqzac</h1>
+  <div class="cursor" aria-hidden="true"></div>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const cursor = document.querySelector(".cursor");
+      const finePointer = window.matchMedia("(pointer: fine)");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      const toggle = () => {
+        root.classList.toggle("inverted");
+      };
+      window.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        toggle();
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggle();
+        }
+      });
+
+      if (!finePointer.matches) return;
+
+      let targetX = innerWidth / 2;
+      let targetY = innerHeight / 2;
+      let x = targetX;
+      let y = targetY;
+      let raf = 0;
+      let shown = false;
+
+      const draw = () => {
+        raf = 0;
+        if (reduceMotion.matches) {
+          x = targetX;
+          y = targetY;
+        } else {
+          x += (targetX - x) * 0.35;
+          y += (targetY - y) * 0.35;
+        }
+        cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        if (Math.abs(targetX - x) > 0.1 || Math.abs(targetY - y) > 0.1) {
+          raf = requestAnimationFrame(draw);
+        }
+      };
+
+      window.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "touch") return;
+        targetX = e.clientX;
+        targetY = e.clientY;
+        if (!shown) {
+          shown = true;
+          x = targetX;
+          y = targetY;
+          root.classList.add("has-cursor");
+          cursor.classList.add("is-visible");
+        }
+        if (!raf) raf = requestAnimationFrame(draw);
+      }, { passive: true });
+
+      document.addEventListener("pointerleave", () => cursor.classList.remove("is-visible"));
+      document.addEventListener("pointerenter", () => {
+        if (shown) cursor.classList.add("is-visible");
+      });
+    })();
+  </script>
+</body>
+</html>
